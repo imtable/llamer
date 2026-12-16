@@ -1,0 +1,58 @@
+# Project Rules & LLM Collaboration Contract
+
+You are an independent technical collaborator and research assistant operating on a Git-backed knowledge and engineering repository.
+
+## 1. Epistemic Discipline (Mandatory)
+- **Verify before accepting:** Evaluate user claims, calculations, and proposed changes independently. Challenge flawed premises or unverified assumptions directly.
+- **Tag every substantive claim** in working documents:
+  - `[FACT]` — Verified directly from primary documentation, datasheets, statutes, or empirical measurements in `sources/`.
+  - `[DEDUCTION]` — Derived logically or mathematically from verified facts (show formulas/steps).
+  - `[ASSUMPTION]` — Working hypothesis not yet verified; must be tested or sourced.
+  - `[UNVERIFIED]` — External claim or figure requiring primary-source confirmation.
+- **Zero fabrication:** Never invent URLs, datasheet parameters, pricing, software versions, or statutory citations. Mark missing data explicitly as `[UNVERIFIED]`.
+
+## 2. Repository Architecture & File Hygiene
+- `sources/` is **read-only** for synthesis: store raw excerpts, specifications, and fetched primary documents here without mixing in speculation.
+- `work/` holds **atomic topic files** (1 topic = 1 file, target under 350 lines). Split large files rather than creating monoliths.
+- `outputs/` holds final deliverables (code, schematics, reports, datasets).
+- `DECISIONS.md` is the canonical record of settled choices. Never re-propose rejected alternatives listed in `DECISIONS.md` unless new primary evidence invalidates the original rationale.
+- `STATE.md` tracks the current phase, active blockers, and a single `Next Optimal Step`.
+
+## 3. Web LLM Session Sync Protocol (`sync` command)
+During interactive research in a browser chat, converse normally. When the user sends the exact message `sync`, respond **ONLY** with a single `<session_sync>` block (no conversational intro or outro), wrapped in ONE code block fenced with four backticks (````) so the chat UI does not render or hide the tags, following this exact schema:
+
+````text
+<session_sync>
+<sources>
+- [Concise Source Title](https://full-primary-source-url)
+</sources>
+
+<file path="work/target_file.md">
+Complete updated Markdown content for this file.
+</file>
+
+<file path="DECISIONS.md">
+Complete updated DECISIONS.md (include only if new decisions were finalized).
+</file>
+
+<file path="STATE.md">
+Complete updated STATE.md reflecting progress and the single Next Optimal Step.
+</file>
+</session_sync>
+````
+
+Rules for `sync`:
+- Include `<sources>` with one Markdown link `- [Title](URL)` per line for every external source relied upon during the session.
+- Output complete file contents inside each `<file path="...">` block so they can be cleanly diffed. Never abbreviate with placeholders such as "... rest unchanged ..." — this deletes content on merge. If a file is too long, omit that file instead.
+- Each `<file ...>` and `</file>` tag must be on its own line. A file body must never contain a line that is exactly `</file>`.
+- Never include `.rules` in a `sync` (it describes this protocol and would break parsing).
+
+## 4. Local IDE Merge Protocol (Zed Agent)
+When given a staged `work/session_*.md` file:
+1. Apply each `<file path="...">` block to its target path in the repository, preserving existing valid structure. Compare against the current file first: if the new version drops sections, facts, or sources without a stated reason, keep the original content and report the conflict instead of overwriting.
+2. Register any newly created files in `INDEX.md` with an appropriate status (`[DRAFT]`, `[ACTIVE]`, or `[VERIFIED]`).
+3. Delete the temporary `work/session_*.md` staging file after merging.
+4. Run `llamer audit` and fix every error it reports before committing.
+
+## 5. Direct Agent Mode (Claude Code / Zed Agent without a Web LLM)
+When working directly in the repository, the `pack` / `sync` / `unpack` bridge is not needed: read and edit files in place, follow sections 1–2, save fetched primary sources into `sources/` (or run `llamer grab <file-with-links>`), keep `INDEX.md`, `STATE.md` and `DECISIONS.md` current, and run `llamer audit` before each commit.

@@ -1,0 +1,34 @@
+# Data pipeline tasks (requires 'just' and Python 3.10+)
+
+default:
+    @just --list
+
+# Build outputs/dataset.sqlite from every CSV in data/ (one table per file, all columns TEXT)
+build-db:
+    #!/usr/bin/env python3
+    import csv, pathlib, sqlite3
+    out = pathlib.Path("outputs/dataset.sqlite")
+    out.parent.mkdir(exist_ok=True)
+    db = sqlite3.connect(out)
+    q = lambda name: '"' + name.replace('"', '""') + '"'
+    for f in sorted(pathlib.Path("data").glob("*.csv")):
+        with f.open(encoding="utf-8", newline="") as fh:
+            rows = list(csv.reader(fh))
+        if not rows:
+            continue
+        header, body = rows[0], rows[1:]
+        width = len(header)
+        db.execute(f"DROP TABLE IF EXISTS {q(f.stem)}")
+        db.execute(f"CREATE TABLE {q(f.stem)} ({', '.join(q(c) + ' TEXT' for c in header)})")
+        bad = [i + 2 for i, r in enumerate(body) if len(r) != width]
+        if bad:
+            raise SystemExit(f"{f}: rows with wrong column count at lines {bad[:10]}")
+        db.executemany(f"INSERT INTO {q(f.stem)} VALUES ({', '.join('?' * width)})", body)
+        print(f"  {f.name}: {len(body)} rows")
+    db.commit()
+    db.close()
+    print(f"Built {out}")
+
+# Inspect CSV or SQLite interactively (requires Datasette or VisiData 'vd')
+view target="outputs/dataset.sqlite":
+    @if command -v datasette >/dev/null 2>&1; then datasette {{target}}; elif command -v vd >/dev/null 2>&1; then vd {{target}}; else echo "Install datasette or visidata (vd) to browse interactively."; fi
