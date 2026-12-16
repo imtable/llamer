@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-llamer CLI runner (v0.1.1)
-Zero-dependency Python 3.10+ orchestrator for LLM-assisted research & engineering repos.
+llamer: command-line tool for git-based projects worked on with LLMs.
+Python 3.10+, standard library only.
 Commands: init, pack, unpack, grab, audit
 """
 
@@ -24,17 +24,17 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-VERSION = "0.1.1"
+VERSION = "0.1.2"
 FRAMEWORK_ROOT = Path(__file__).resolve().parent.parent
 CORE_DIR = FRAMEWORK_ROOT / "core"
 MODULES_DIR = FRAMEWORK_ROOT / "modules"
 
 CONTROL_FILES = [".rules", "README.md", "INDEX.md", "STATE.md", "DECISIONS.md"]
-# Agent entry points: copied on init, never overwritten, not packed (they only point to .rules).
-AGENT_FILES = ["CLAUDE.md"]
+# Agent entry point read by Claude Code, Zed, Codex and others: copied on init, never overwritten, not packed.
+AGENT_FILES = ["AGENTS.md"]
 # Directories never scanned by audit.
 SKIP_SCAN_DIRS = {"node_modules", "__pycache__", "venv"}
-# Epistemic markers reported by audit. (Original "[(UNVERIFIED|ASSUMPTION)]" was a character class
+# Claim markers reported by audit. (Original "[(UNVERIFIED|ASSUMPTION)]" was a character class
 # that matched any single letter like U, N, A, S... i.e. almost every line.)
 TAG_RE = re.compile(r"\[(?:UNVERIFIED|ASSUMPTION)\]|\bTODO:")
 DATA_DIRS = ["sources", "work", "outputs"]
@@ -422,7 +422,7 @@ def cmd_init(args: argparse.Namespace) -> int:
         content = content.replace("{{PROJECT_NAME}}", project_name).replace("{{DATE}}", today)
         (target / fname).write_text(content, encoding="utf-8")
 
-    # 1b. Agent entry points (e.g. CLAUDE.md for Claude Code). Never overwrite a user's own file.
+    # 1b. Agent entry point (AGENTS.md). Never overwrite a user's own file.
     for fname in AGENT_FILES:
         src = CORE_DIR / fname
         if src.is_file() and not (target / fname).exists():
@@ -546,10 +546,10 @@ def cmd_pack(args: argparse.Namespace) -> int:
             print(f"  - {fpath}")
 
     if approx_tokens > 60_000:
-        print("Warning: context exceeds ~60k tokens. Consider splitting large files.", file=sys.stderr)
+        print("Warning: more than ~60k tokens. Pack fewer or smaller files.", file=sys.stderr)
 
     if copied:
-        print("Status: copied to system clipboard. Paste into Web LLM and end session with 'sync'.")
+        print("Copied to clipboard. Paste it into the chat; send 'sync' when you want the results back.")
     else:
         print("Warning: clipboard tool unavailable. Re-run with '--stdout > context.txt'.", file=sys.stderr)
         return 1
@@ -612,7 +612,7 @@ def cmd_unpack(args: argparse.Namespace) -> int:
     print("\nNext steps:")
     if urls:
         print(f"  1. Fetch sources: llamer grab {rel_out}")
-    print(f"  2. In Zed Agent:  @{rel_out} Apply these updates to target files, update INDEX.md, and delete {rel_out}")
+    print(f"  2. Ask your agent: apply {rel_out} as described in .rules section 4")
     return 0
 
 
@@ -715,7 +715,7 @@ def cmd_grab(args: argparse.Namespace) -> int:
     if ok_count:
         print("Register the new files in INDEX.md (llamer audit lists them as orphans until you do).")
     if fail_list:
-        print("Manual download required for blocked/failed URLs (save into sources/):")
+        print("Download these by hand into sources/:")
         for bad_url, reason in fail_list:
             print(f"  - {bad_url} ({reason})")
     return 0
@@ -775,7 +775,7 @@ def cmd_audit(args: argparse.Namespace) -> int:
 
         if md_file.parent == (root / "work") and not md_file.name.startswith(("session_", "_template_")):
             if len(lines) > max_lines:
-                warnings.append(f"File bloat ({len(lines)} > {max_lines} lines): {rel_md} — consider splitting")
+                warnings.append(f"Long file ({len(lines)} > {max_lines} lines): {rel_md}, split it")
 
         in_fence = False
         for lineno, line in enumerate(lines, start=1):
@@ -814,7 +814,7 @@ def cmd_audit(args: argparse.Namespace) -> int:
             print(f"  ! {w}")
 
     if tag_hits:
-        print("\n[EPISTEMIC MARKERS]")
+        print("\n[MARKERS]")
         for hit in tag_hits:
             print(hit)
 
@@ -828,38 +828,38 @@ def cmd_audit(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="llamer",
-        description="Git-native LLM research & engineering project orchestrator.",
+        description="Manage git-based projects worked on with LLMs.",
     )
     parser.add_argument("--version", action="version", version=f"llamer {VERSION}")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_init = sub.add_parser("init", help="Initialize a new project structure")
+    p_init = sub.add_parser("init", help="Create a new project")
     p_init.add_argument("path", nargs="?", default=".", help="Target directory (default: current directory)")
     p_init.add_argument("-m", "--modules", default="", help=f"Comma-separated modules ({','.join(available_modules())})")
-    p_init.add_argument("-n", "--name", default="", help="Human-readable project name")
-    p_init.add_argument("-f", "--force", action="store_true", help="Overwrite existing llamer project")
+    p_init.add_argument("-n", "--name", default="", help="Project name")
+    p_init.add_argument("-f", "--force", action="store_true", help="Overwrite existing control files")
     p_init.set_defaults(func=cmd_init)
 
-    p_pack = sub.add_parser("pack", help="Pack Control Plane + target files into clipboard for Web LLM")
-    p_pack.add_argument("files", nargs="*", help="Target files from work/, sources/, or outputs/")
-    p_pack.add_argument("--no-core", action="store_true", help="Exclude Control Plane files")
-    p_pack.add_argument("--stdout", action="store_true", help="Print packed XML payload to stdout instead of clipboard")
+    p_pack = sub.add_parser("pack", help="Copy control files and given files to the clipboard for a web chat")
+    p_pack.add_argument("files", nargs="*", help="Extra files to include")
+    p_pack.add_argument("--no-core", action="store_true", help="Do not include the control files")
+    p_pack.add_argument("--stdout", action="store_true", help="Print to stdout instead of the clipboard")
     p_pack.set_defaults(func=cmd_pack)
 
-    p_unpack = sub.add_parser("unpack", help="Unpack <session_sync> from clipboard/file into work/session_*.md")
-    p_unpack.add_argument("input", nargs="?", default="", help="Optional input file (default: read from clipboard)")
-    p_unpack.add_argument("-o", "--out", default="", help="Custom output staging file path")
+    p_unpack = sub.add_parser("unpack", help="Save a <session_sync> reply (clipboard or file) to work/session_*.md")
+    p_unpack.add_argument("input", nargs="?", default="", help="Input file (default: clipboard)")
+    p_unpack.add_argument("-o", "--out", default="", help="Output file")
     p_unpack.set_defaults(func=cmd_unpack)
 
-    p_grab = sub.add_parser("grab", help="Fetch and convert URLs from <sources> into sources/*.md")
-    p_grab.add_argument("session_file", help="Path to unpacked session file or Markdown file with <sources>")
+    p_grab = sub.add_parser("grab", help="Download links from a <sources> block into sources/*.md")
+    p_grab.add_argument("session_file", help="Session file or any Markdown file with links")
     p_grab.add_argument("-d", "--dir", default="sources", help="Destination directory (default: sources)")
     p_grab.add_argument("--timeout", type=int, default=20, help="HTTP request timeout in seconds")
-    p_grab.add_argument("--keep-pdf", action="store_true", help="Keep raw PDF alongside extracted Markdown")
+    p_grab.add_argument("--keep-pdf", action="store_true", help="Keep the PDF next to the extracted Markdown")
     p_grab.set_defaults(func=cmd_grab)
 
-    p_audit = sub.add_parser("audit", help="Check INDEX.md sync, dead links, file size, and [UNVERIFIED] tags")
-    p_audit.add_argument("--strict", action="store_true", help="Exit non-zero on warnings or [UNVERIFIED] tags")
+    p_audit = sub.add_parser("audit", help="Check INDEX.md, links, file sizes and [UNVERIFIED] markers")
+    p_audit.add_argument("--strict", action="store_true", help="Fail on warnings and markers too")
     p_audit.set_defaults(func=cmd_audit)
 
     return parser

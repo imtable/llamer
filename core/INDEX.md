@@ -1,20 +1,20 @@
-# Project Index — {{PROJECT_NAME}}
+# Index: {{PROJECT_NAME}}
 
-Central topology map. Every file in `sources/`, `work/`, and `outputs/` must be registered here.
+Every file in `sources/`, `work/` and `outputs/` must be listed here. `llamer audit` reports files that are missing.
 
-**Status Legend:** `[VERIFIED]` primary-source backed | `[ACTIVE]` currently in progress | `[DRAFT]` initial synthesis | `[LOCKED]` frozen baseline
+Status: `[VERIFIED]` backed by primary sources, `[ACTIVE]` in progress, `[DRAFT]` first version, `[LOCKED]` frozen.
 
 ## Sources (`sources/`)
 | File | Status | Description |
 | :--- | :--- | :--- |
-| *(none yet)* | — | Run `llamer grab <session_file>` to populate primary sources |
+| (none yet) | | Fill with `llamer grab <file>` or save files by hand |
 
-## Working Files (`work/`)
+## Work (`work/`)
 | File | Status | Description |
 | :--- | :--- | :--- |
-| *(none yet)* | — | Atomic topic files (1 topic = 1 file, target < 350 lines) |
+| (none yet) | | One topic per file, under about 350 lines |
 
 ## Outputs (`outputs/`)
 | File | Status | Description |
 | :--- | :--- | :--- |
-| *(none yet)* | — | Final deliverables, code, schematics, datasets |
+| (none yet) | | Deliverables: code, schematics, reports, datasets |

@@ -1,17 +1,17 @@
-# Module Design: [Module Name]
+# Module: [name]
 
-## 1. Responsibility & Core Invariants
-- What this module owns and what conditions must always hold true.
+## Responsibility and invariants
+- What this module owns and what must always hold.
 
-## 2. Interface Contract
-- Inputs, outputs, error types, and side effects.
+## Interface
+- Inputs, outputs, errors, side effects.
 
-## 3. Failure Modes & Mitigations
-| Failure Scenario | Expected Behavior | Recovery Mechanism |
+## Failure modes
+| Failure | Expected behavior | Recovery |
 | :--- | :--- | :--- |
 | Invalid input | | |
-| Resource / IO timeout | | |
+| I/O timeout | | |
 
-## 4. Verification Checklist
-- [ ] Unit tests for nominal paths
-- [ ] Edge-case & malformed-input tests
+## Tests
+- [ ] Normal paths
+- [ ] Edge cases and invalid input

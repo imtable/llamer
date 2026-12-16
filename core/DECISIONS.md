@@ -1,7 +1,7 @@
-# Decision Log — {{PROJECT_NAME}}
+# Decisions: {{PROJECT_NAME}}
 
-Immutable record of settled architectural, methodological, and component decisions. Do not revisit unless new primary evidence invalidates the rationale.
+Settled decisions. Reopen one only when new primary evidence breaks its reason.
 
-| ID | Decision | Rationale & Evidence | Rejected Alternatives | Date |
+| ID | Decision | Reason and evidence | Rejected options | Date |
 | :--- | :--- | :--- | :--- | :--- |
-| `DEC-001` | Adopt `llamer` repository structure | Separates read-only primary sources from atomic synthesis and final outputs. | Monolithic chat logs | {{DATE}} |
+| `DEC-001` | Use the llamer layout | Keeps primary sources, working notes and deliverables apart, all in git. | Keeping project state in chat history | {{DATE}} |

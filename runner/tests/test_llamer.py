@@ -138,14 +138,14 @@ class TestLifecycle(unittest.TestCase):
         rc = run_quiet(["init", str(proj), "--name", "Demo Project", "--modules", "hardware,data"])
         self.assertEqual(rc, 0)
         self.assertTrue((proj / ".rules").is_file())
-        self.assertTrue((proj / "CLAUDE.md").is_file())
+        self.assertTrue((proj / "AGENTS.md").is_file())
         self.assertTrue((proj / "justfile").is_file())
         self.assertTrue((proj / "work" / "_template_hardware.md").is_file())
         self.assertIn("Demo Project", (proj / "README.md").read_text(encoding="utf-8"))
 
         rules_text = (proj / ".rules").read_text(encoding="utf-8")
-        self.assertIn("Hardware & Physical Systems Overlay", rules_text)
-        self.assertIn("Tabular Data & Knowledge Atlas Overlay", rules_text)
+        self.assertIn("## Module: hardware", rules_text)
+        self.assertIn("## Module: data", rules_text)
 
         os.chdir(proj)
         # A fresh project must pass a strict audit (the old tag regex flagged every line).

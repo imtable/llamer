@@ -1,20 +1,21 @@
 # {{PROJECT_NAME}}
 
-**Created:** {{DATE}}  
-**Status:** Active
+Created: {{DATE}}
+Status: active
 
-## 1. Objective
-Define the concrete goal and deliverable of this project in 2–4 sentences.
+## Goal
+What this project must produce, in 2 to 4 sentences.
 
-## 2. Scope & Non-Goals
-- **In Scope:**
-  - Core deliverable 1
-  - Core deliverable 2
-- **Out of Scope (Non-Goals):**
-  - Explicitly excluded work to prevent scope creep
+## Scope
+In scope:
+- Deliverable 1
+- Deliverable 2
 
-## 3. Hard Constraints
-- Budget / Hardware / Time / Jurisdictional limits.
+Out of scope:
+- Work that is excluded on purpose
 
-## 4. Definition of Done
-- Measurable criteria required to consider this project complete.
+## Constraints
+- Budget, hardware, time, legal limits.
+
+## Definition of done
+- Measurable conditions for calling the project finished.

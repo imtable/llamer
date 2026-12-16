@@ -1,5 +1,5 @@
-## Software & Systems Engineering Overlay
+## Module: software
 
-- **Invariants First:** Define core system invariants, state transitions, and interface contracts before writing implementation code.
-- **Minimal Dependencies:** Prefer standard libraries and simple, inspectable data formats over heavy frameworks unless justified in `DECISIONS.md`.
-- **Failure & Edge-Case Rigor:** Explicitly specify behavior on network loss, malformed input, partial writes, and resource exhaustion. Every module in `outputs/` requires deterministic tests.
+- Write down invariants, states and interfaces before writing code.
+- Use the standard library and simple file formats. Any heavier dependency needs an entry in `DECISIONS.md`.
+- Define behavior for network loss, bad input, partial writes and full disks. Code in `outputs/` needs deterministic tests.

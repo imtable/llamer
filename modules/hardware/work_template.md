@@ -1,21 +1,21 @@
-# Subsystem Specification: [Component / Module Name]
+# Subsystem: [component or module]
 
-## 1. Functional Requirements
-- Target performance, environment, power envelope, and interface constraints.
+## Requirements
+- Performance, environment, power budget, interfaces.
 
-## 2. Candidate Comparison
+## Candidates
 | Parameter | Option A | Option B | Source |
 | :--- | :--- | :--- | :--- |
-| Operating Voltage | | | `[UNVERIFIED]` |
-| Active / Sleep Current | | | `[UNVERIFIED]` |
-| Key Limitation | | | `[UNVERIFIED]` |
+| Supply voltage | | | `[UNVERIFIED]` |
+| Active / sleep current | | | `[UNVERIFIED]` |
+| Main limitation | | | `[UNVERIFIED]` |
 
-## 3. Electrical / Link / Thermal Budget
-- Show explicit equations and worst-case margins (`[DEDUCTION]`).
+## Power, link and thermal budget
+- Equations and worst-case margins (`[DEDUCTION]`).
 
-## 4. Wiring & Pinout Notes
-- Interface mapping, pull-ups, decoupling capacitors, and power sequencing.
+## Wiring and pinout
+- Pin mapping, pull-ups, decoupling, power-up order.
 
-## 5. Bench Verification Plan
-1. Continuity & rail voltage check before powering logic.
-2. Current draw measurement across idle, RX, and peak TX states.
+## Bench test plan
+1. Check continuity and rail voltages before connecting logic.
+2. Measure current in idle, RX and peak TX.

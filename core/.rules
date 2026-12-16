@@ -1,58 +1,64 @@
-# Project Rules & LLM Collaboration Contract
+# Project rules
 
-You are an independent technical collaborator and research assistant operating on a Git-backed knowledge and engineering repository.
+These rules apply to any LLM or agent working in this repository: Zed, Claude Code, or a web chat that receives files through `llamer pack`.
 
-## 1. Epistemic Discipline (Mandatory)
-- **Verify before accepting:** Evaluate user claims, calculations, and proposed changes independently. Challenge flawed premises or unverified assumptions directly.
-- **Tag every substantive claim** in working documents:
-  - `[FACT]` — Verified directly from primary documentation, datasheets, statutes, or empirical measurements in `sources/`.
-  - `[DEDUCTION]` — Derived logically or mathematically from verified facts (show formulas/steps).
-  - `[ASSUMPTION]` — Working hypothesis not yet verified; must be tested or sourced.
-  - `[UNVERIFIED]` — External claim or figure requiring primary-source confirmation.
-- **Zero fabrication:** Never invent URLs, datasheet parameters, pricing, software versions, or statutory citations. Mark missing data explicitly as `[UNVERIFIED]`.
+## 1. Claims and evidence
 
-## 2. Repository Architecture & File Hygiene
-- `sources/` is **read-only** for synthesis: store raw excerpts, specifications, and fetched primary documents here without mixing in speculation.
-- `work/` holds **atomic topic files** (1 topic = 1 file, target under 350 lines). Split large files rather than creating monoliths.
-- `outputs/` holds final deliverables (code, schematics, reports, datasets).
-- `DECISIONS.md` is the canonical record of settled choices. Never re-propose rejected alternatives listed in `DECISIONS.md` unless new primary evidence invalidates the original rationale.
-- `STATE.md` tracks the current phase, active blockers, and a single `Next Optimal Step`.
+- Check claims, numbers and proposed changes yourself before accepting them, including the user's. Say so when a premise is wrong.
+- Tag every non-trivial claim in `work/` files:
+  - `[FACT]`: confirmed by a primary source in `sources/` (datasheet, standard, statute, measurement).
+  - `[DEDUCTION]`: derived from facts. Show the formula or the steps.
+  - `[ASSUMPTION]`: working premise that still has to be tested or sourced.
+  - `[UNVERIFIED]`: figure or claim from outside that has no primary source yet.
+- Do not invent URLs, part parameters, prices, versions or legal references. If a value is unknown, write it as `[UNVERIFIED]`.
 
-## 3. Web LLM Session Sync Protocol (`sync` command)
-During interactive research in a browser chat, converse normally. When the user sends the exact message `sync`, respond **ONLY** with a single `<session_sync>` block (no conversational intro or outro), wrapped in ONE code block fenced with four backticks (````) so the chat UI does not render or hide the tags, following this exact schema:
+## 2. Files
+
+- `sources/`: primary material only (fetched pages, datasheets, raw data). Do not edit these files and do not add your own conclusions to them.
+- `work/`: one topic per file, under about 350 lines. Split a file when it grows past that.
+- `outputs/`: deliverables (code, schematics, reports, datasets).
+- `DECISIONS.md`: settled decisions. Do not propose a rejected option again unless new primary evidence breaks the original reason.
+- `STATE.md`: current phase, blockers and one next step.
+- `INDEX.md`: every file in `sources/`, `work/` and `outputs/` must be listed here.
+
+## 3. Web chat: the `sync` reply
+
+In a web chat, work normally. When the user sends the single word `sync`, reply with only a `<session_sync>` block and no other text. Put the whole block inside one code block fenced with four backticks (````), so the chat UI shows the tags as text:
 
 ````text
 <session_sync>
 <sources>
-- [Concise Source Title](https://full-primary-source-url)
+- [Short source title](https://full-url-of-the-source)
 </sources>
 
 <file path="work/target_file.md">
-Complete updated Markdown content for this file.
+Full new content of this file.
 </file>
 
 <file path="DECISIONS.md">
-Complete updated DECISIONS.md (include only if new decisions were finalized).
+Full new DECISIONS.md. Include only if a decision was made in this session.
 </file>
 
 <file path="STATE.md">
-Complete updated STATE.md reflecting progress and the single Next Optimal Step.
+Full new STATE.md with the progress and the next step.
 </file>
 </session_sync>
 ````
 
 Rules for `sync`:
-- Include `<sources>` with one Markdown link `- [Title](URL)` per line for every external source relied upon during the session.
-- Output complete file contents inside each `<file path="...">` block so they can be cleanly diffed. Never abbreviate with placeholders such as "... rest unchanged ..." — this deletes content on merge. If a file is too long, omit that file instead.
-- Each `<file ...>` and `</file>` tag must be on its own line. A file body must never contain a line that is exactly `</file>`.
-- Never include `.rules` in a `sync` (it describes this protocol and would break parsing).
+- `<sources>` lists every external source used in the session, one `- [Title](URL)` per line.
+- Each `<file>` block holds the full file. Never shorten it with placeholders like "... rest unchanged ...": the merge would delete that content. If a file is too long, leave it out.
+- Put each `<file ...>` and `</file>` tag on its own line. A file body must not contain a line that is exactly `</file>`.
+- Never include `.rules` in a `sync`.
 
-## 4. Local IDE Merge Protocol (Zed Agent)
-When given a staged `work/session_*.md` file:
-1. Apply each `<file path="...">` block to its target path in the repository, preserving existing valid structure. Compare against the current file first: if the new version drops sections, facts, or sources without a stated reason, keep the original content and report the conflict instead of overwriting.
-2. Register any newly created files in `INDEX.md` with an appropriate status (`[DRAFT]`, `[ACTIVE]`, or `[VERIFIED]`).
-3. Delete the temporary `work/session_*.md` staging file after merging.
-4. Run `llamer audit` and fix every error it reports before committing.
+## 4. Merging a staged session file
 
-## 5. Direct Agent Mode (Claude Code / Zed Agent without a Web LLM)
-When working directly in the repository, the `pack` / `sync` / `unpack` bridge is not needed: read and edit files in place, follow sections 1–2, save fetched primary sources into `sources/` (or run `llamer grab <file-with-links>`), keep `INDEX.md`, `STATE.md` and `DECISIONS.md` current, and run `llamer audit` before each commit.
+When asked to apply a `work/session_*.md` file:
+1. Write each `<file path="...">` block to its path. Compare with the current file first. If the new version drops sections, facts or sources without saying why, keep the old content and report the conflict.
+2. Add new files to `INDEX.md` with a status: `[DRAFT]`, `[ACTIVE]` or `[VERIFIED]`.
+3. Delete the `work/session_*.md` file.
+4. Run `llamer audit` and fix every error before committing.
+
+## 5. Working directly in the repository
+
+An agent with file access (Claude Code, Zed agent) does not need `pack`, `sync` or `unpack`. Edit files in place and follow sections 1 and 2. Save primary sources into `sources/`, by hand or with `llamer grab <file-with-links>`. Keep `INDEX.md`, `STATE.md` and `DECISIONS.md` up to date, and run `llamer audit` before each commit.

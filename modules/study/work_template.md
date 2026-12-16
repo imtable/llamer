@@ -1,14 +1,14 @@
-# Study Module: [Topic Name]
+# Topic: [name]
 
-## 1. Core Intuition (First Principles)
-- Plain-language physical or logical mechanism.
+## Intuition
+- The physical or logical mechanism in plain words.
 
-## 2. Mathematical Formulation
-- Governing equations, units, and boundary conditions.
+## Math
+- Equations, units, boundary conditions.
 
-## 3. Simulation / Lab Verification
-- Expected vs. measured values and discrepancy analysis.
+## Simulation or lab
+- Expected vs measured values, and why they differ.
 
-## 4. Exercises & Knowledge Check
-1. Problem 1:
-2. Self-check question:
+## Exercises
+1. Problem:
+2. Check question:

@@ -1,5 +1,5 @@
-## Hardware & Physical Systems Overlay
+## Module: hardware
 
-- **Datasheet Supremacy:** Every electrical rating (voltage limits, quiescent/TX/RX currents, thermal resistance, pin functions, SPI/I2C timings) must trace back to an official manufacturer datasheet saved in `sources/`.
-- **Physics & Budget Verification:** Validate power budgets (mW/Wh), battery runtime, link budgets (dBm, Fresnel clearance, receiver sensitivity), and pin multiplexing conflicts mathematically before recommending hardware purchases.
-- **Explicit Failure Modes:** Identify decoupling requirements, brownout risks, logic-level mismatches (3.3V vs 5V), and thermal bottlenecks.
+- Every electrical value (voltage limits, sleep/RX/TX current, thermal resistance, pin functions, SPI/I2C timing) must come from the manufacturer's datasheet, saved in `sources/`.
+- Calculate power budget (mW, Wh), battery life, link budget (dBm, receiver sensitivity, Fresnel clearance) and pin conflicts before recommending a part to buy.
+- List failure modes: missing decoupling, brownout, 3.3 V / 5 V logic mismatch, overheating.

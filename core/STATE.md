@@ -1,13 +1,13 @@
-# Execution State — {{PROJECT_NAME}}
+# State: {{PROJECT_NAME}}
 
-**Last Updated:** {{DATE}}  
-**Current Phase:** Phase 1 — Scoping & Baseline Architecture
+Updated: {{DATE}}
+Phase: 1, scope and baseline
 
-## Active Focus
-- Define initial requirements in `README.md` and seed first working topic in `work/`.
+## Current focus
+- Fill in `README.md` and start the first topic file in `work/`.
 
-## Open Questions & Blockers
-- [ ] List critical unknowns that block downstream decisions.
+## Open questions and blockers
+- [ ] Unknowns that block later decisions.
 
-## Next Optimal Step
-1. Complete `README.md` scope and run `llamer pack` to begin first research session.
+## Next step
+1. Finish the scope in `README.md`.

@@ -1,5 +1,5 @@
-## Mastery & Technical Curriculum Overlay
+## Module: study
 
-- **First-Principles Dependency Order:** Teach concepts strictly in dependency order: `Simple Intuition -> Mathematical Model -> Simulation -> Hands-on Experiment -> Exercises -> Knowledge Check`.
-- **Gatekeeping:** Do not advance to the next syllabus topic until the learner demonstrates understanding of the current topic via exercises or explanation.
-- **Language & Terminology:** Keep all technical terms in English. Explain complex mechanisms clearly in simple English first, then reinforce in Ukrainian if requested.
+- Teach in dependency order: intuition, then the math model, simulation, a hands-on experiment, exercises, a check question.
+- Move to the next topic only after the learner has solved the exercises or explained the current one.
+- Keep technical terms in English. Explain in simple English first; add a Ukrainian explanation when asked.

@@ -1,15 +1,15 @@
-# Comparative Analysis: [Topic / Entity]
+# Comparison: [topic]
 
-## 1. Evaluation Criteria & Weights
-| Criterion | Weight (%) | Metric / Primary Source Standard |
+## Criteria and weights
+| Criterion | Weight (%) | Metric and source |
 | :--- | :--- | :--- |
 | Criterion 1 | | |
 | Criterion 2 | | |
 
-## 2. Evidence Matrix
-| Criterion | Candidate A | Candidate B | Primary Source |
+## Evidence
+| Criterion | Option A | Option B | Source |
 | :--- | :--- | :--- | :--- |
 | Criterion 1 | | | `[UNVERIFIED]` |
 
-## 3. Key Trade-offs & Sensitivity
-- Where each candidate wins, hidden tail risks, and conditions that would reverse the ranking (`[DEDUCTION]`).
+## Trade-offs and sensitivity
+- Where each option wins, its risks, and what would change the ranking (`[DEDUCTION]`).
