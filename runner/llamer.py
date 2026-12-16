@@ -2,7 +2,7 @@
 """
 llamer: command-line tool for git-based projects worked on with LLMs.
 Python 3.10+, standard library only.
-Commands: init, pack, unpack, grab, audit
+Commands: init, pack, unpack, grab, audit, update
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-VERSION = "0.1.2"
+VERSION = "0.1.3"
 FRAMEWORK_ROOT = Path(__file__).resolve().parent.parent
 CORE_DIR = FRAMEWORK_ROOT / "core"
 MODULES_DIR = FRAMEWORK_ROOT / "modules"
@@ -825,6 +825,74 @@ def cmd_audit(args: argparse.Namespace) -> int:
     return 0
 
 
+def run_git(args: list[str], cwd: Path) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=False)
+
+
+def cmd_update(args: argparse.Namespace) -> int:
+    """Update the llamer checkout this command runs from, with a fast-forward git pull."""
+    repo = FRAMEWORK_ROOT
+    if not shutil.which("git"):
+        print("Error: git not found.", file=sys.stderr)
+        return 1
+    if run_git(["rev-parse", "--is-inside-work-tree"], repo).returncode != 0:
+        print(f"Error: {repo} is not a git checkout. Reinstall with git clone.", file=sys.stderr)
+        return 1
+
+    upstream = run_git(["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"], repo)
+    if upstream.returncode != 0:
+        print("Error: the current branch has no upstream. Run: git branch --set-upstream-to origin/main", file=sys.stderr)
+        return 1
+    upstream_name = upstream.stdout.strip()
+
+    fetch = run_git(["fetch", "--quiet"], repo)
+    if fetch.returncode != 0:
+        print(f"Error: git fetch failed:\n{fetch.stderr.strip()}", file=sys.stderr)
+        return 1
+
+    counts = run_git(["rev-list", "--left-right", "--count", f"HEAD...{upstream_name}"], repo)
+    ahead, behind = (int(x) for x in counts.stdout.split())
+
+    if behind == 0:
+        print(f"llamer {VERSION} is up to date ({upstream_name}).")
+        if ahead:
+            print(f"Note: {ahead} local commit(s) not pushed.")
+        return 0
+
+    log = run_git(["log", "--oneline", f"HEAD..{upstream_name}"], repo).stdout.strip()
+    print(f"{behind} new commit(s) on {upstream_name}:")
+    for line in log.splitlines()[:20]:
+        print(f"  {line}")
+
+    if args.check:
+        print("Run 'llamer update' to install them.")
+        return 0
+
+    if ahead:
+        print(
+            f"Error: {ahead} local commit(s) are not on {upstream_name}. Update by hand in {repo}: git pull --rebase",
+            file=sys.stderr,
+        )
+        return 1
+
+    dirty = run_git(["status", "--porcelain", "--untracked-files=no"], repo).stdout.strip()
+    if dirty:
+        print(f"Error: uncommitted changes in {repo}. Commit or stash them first:\n{dirty}", file=sys.stderr)
+        return 1
+
+    pull = run_git(["merge", "--ff-only", "--quiet", upstream_name], repo)
+    if pull.returncode != 0:
+        print(f"Error: update failed:\n{pull.stderr.strip()}", file=sys.stderr)
+        return 1
+
+    new_version = VERSION
+    m = re.search(r'^VERSION = "([^"]+)"', (repo / "runner" / "llamer.py").read_text(encoding="utf-8"), re.M)
+    if m:
+        new_version = m.group(1)
+    print(f"Updated llamer {VERSION} -> {new_version}.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="llamer",
@@ -861,6 +929,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_audit = sub.add_parser("audit", help="Check INDEX.md, links, file sizes and [UNVERIFIED] markers")
     p_audit.add_argument("--strict", action="store_true", help="Fail on warnings and markers too")
     p_audit.set_defaults(func=cmd_audit)
+
+    p_update = sub.add_parser("update", help="Update llamer itself from its git remote")
+    p_update.add_argument("--check", action="store_true", help="Only show whether an update is available")
+    p_update.set_defaults(func=cmd_update)
 
     return parser
 

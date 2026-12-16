@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+
+- New `llamer update [--check]`: fetches the llamer repo and fast-forwards it. Refuses when the checkout has uncommitted changes or unpushed commits, so local work on llamer is never lost.
+
 ## 0.1.2
 
 - `install.sh` makes `llamer` available in new terminals with no manual step. It links into a directory already on `PATH`, or adds `~/.local/bin` to the shell startup file (zsh, bash, fish). Added `--uninstall`, a Python version check, and a warning for cloud-synced folders.

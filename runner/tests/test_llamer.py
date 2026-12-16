@@ -2,6 +2,8 @@ import contextlib
 import io
 import os
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -188,6 +190,62 @@ class TestLifecycle(unittest.TestCase):
         fetched.write_text("[home](/nowhere/x) TODO: theirs\n", encoding="utf-8")
         idx.write_text(idx.read_text(encoding="utf-8") + "| `sources/page.md` | `[DRAFT]` | Page |\n", encoding="utf-8")
         self.assertEqual(run_quiet(["audit", "--strict"]), 0)
+
+
+@unittest.skipUnless(shutil.which("git"), "git not installed")
+class TestUpdate(unittest.TestCase):
+    def git(self, cwd: Path, *args: str) -> str:
+        env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
+               "GIT_COMMITTER_EMAIL": "t@t"}
+        return subprocess.run(["git", *args], cwd=cwd, env=env, check=True, capture_output=True, text=True).stdout
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        tmp = Path(self._tmp.name)
+        self.remote = tmp / "remote.git"
+        self.dev = tmp / "dev"
+        self.user = tmp / "user"
+        self.git(tmp, "init", "-q", "--bare", "-b", "main", str(self.remote))
+        self.git(tmp, "clone", "-q", str(self.remote), str(self.dev))
+        (self.dev / "runner").mkdir()
+        (self.dev / "runner" / "llamer.py").write_text('VERSION = "1.0"\n', encoding="utf-8")
+        self.git(self.dev, "add", "-A")
+        self.git(self.dev, "commit", "-qm", "v1")
+        self.git(self.dev, "push", "-q", "origin", "HEAD:main")
+        self.git(tmp, "clone", "-q", str(self.remote), str(self.user))
+        self.saved_root = llamer.FRAMEWORK_ROOT
+        llamer.FRAMEWORK_ROOT = self.user
+
+    def tearDown(self) -> None:
+        llamer.FRAMEWORK_ROOT = self.saved_root
+        self._tmp.cleanup()
+
+    def push_new_version(self) -> None:
+        (self.dev / "runner" / "llamer.py").write_text('VERSION = "2.0"\n', encoding="utf-8")
+        self.git(self.dev, "commit", "-qam", "v2")
+        self.git(self.dev, "push", "-q", "origin", "HEAD:main")
+
+    def version(self) -> str:
+        return (self.user / "runner" / "llamer.py").read_text(encoding="utf-8")
+
+    def test_up_to_date(self) -> None:
+        self.assertEqual(run_quiet(["update"]), 0)
+
+    def test_check_does_not_change_files(self) -> None:
+        self.push_new_version()
+        self.assertEqual(run_quiet(["update", "--check"]), 0)
+        self.assertIn("1.0", self.version())
+
+    def test_update_fast_forwards(self) -> None:
+        self.push_new_version()
+        self.assertEqual(run_quiet(["update"]), 0)
+        self.assertIn("2.0", self.version())
+
+    def test_refuses_with_local_changes(self) -> None:
+        self.push_new_version()
+        (self.user / "runner" / "llamer.py").write_text('VERSION = "local"\n', encoding="utf-8")
+        self.assertEqual(run_quiet(["update"]), 1)
+        self.assertIn("local", self.version())
 
 
 if __name__ == "__main__":

@@ -12,7 +12,7 @@ cd ~/Projects/llamer
 ./install.sh
 ```
 
-`install.sh` links `llamer` into a directory on your `PATH`. If none fits, it uses `~/.local/bin` and adds it to your shell startup file (`.zshrc`, `.bashrc`/`.bash_profile`, or fish `conf.d`), so new terminals find the command. Remove it with `./install.sh --uninstall`.
+`install.sh` links `llamer` into a directory on your `PATH`. If none fits, it uses `~/.local/bin` and adds it to your shell startup file (`.zshrc`, `.bashrc`/`.bash_profile`, or fish `conf.d`), so new terminals find the command. Remove it with `./install.sh --uninstall`. Update later with `llamer update`.
 
 Check:
 
@@ -74,6 +74,7 @@ For a chat that cannot see your files (ChatGPT, Gemini, claude.ai):
 | `llamer pack [files...] [--no-core] [--stdout]` | Copy control files and given files to the clipboard as `<file path="...">` blocks. |
 | `llamer unpack [file] [-o out]` | Save a `<session_sync>` reply (from the clipboard or a file) to `work/session_*.md`. |
 | `llamer grab FILE [-d sources] [--timeout 20] [--keep-pdf]` | Download the links in a file into `sources/*.md`. Never overwrites existing files. |
+| `llamer update [--check]` | Update llamer itself: `git pull --ff-only` in the llamer checkout. Stops if you have local changes or unpushed commits there. `--check` only lists new commits. |
 | `llamer audit [--strict]` | Check control files, files missing from `INDEX.md`, dead relative links, long `work/` files and `[UNVERIFIED]`, `[ASSUMPTION]`, `TODO:` markers. `--strict` also fails on warnings and markers. |
 
 ## Limits
